@@ -51,13 +51,21 @@
                         android:id="@+id/p_professional"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                        android:text="Pro" />
+                        android:text="Pro (GF)" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/p_casual"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                         android:text="Casual" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    android:id="@+id/personality_desc"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text=""
+                    android:textColor="@color/neon_pink"
+                    android:textSize="13sp" />
 
                 <EditText
                     android:id="@+id/edit_name"

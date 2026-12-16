@@ -73,7 +73,9 @@ class YouFragment : Fragment() {
                 binding.pCasual.id -> "casual"
                 else -> "friendly"
             }
+            binding.personalityDesc.text = personalityDesc()
         }
+        binding.personalityDesc.text = personalityDesc()
 
         // ---- name ----
         binding.editName.setText(Prefs.userName)
@@ -128,6 +130,12 @@ class YouFragment : Fragment() {
     }
 
     // ------------------------------------------------------------ AI
+
+    private fun personalityDesc(): String = when (Prefs.personality) {
+        "professional" -> "Pro — pyaar bhara, caring girlfriend (hamesha respectful)"
+        "casual" -> "Normal — relaxed, neutral, apna natural self"
+        else -> "Friendly — warm, loyal dost, teeno me sabse apnapan"
+    }
 
     private fun saveAi() {
         Prefs.aiBaseUrl = binding.editBaseUrl.text.toString().trim().ifBlank { "https://api.openai.com/v1" }
