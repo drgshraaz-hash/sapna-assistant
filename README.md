@@ -11,6 +11,7 @@ This repository contains complete, buildable source code for the Android app.
 | Area | What works |
 |------|------------|
 | **Wake word** | Custom wake word **"Hey Sapna"** (also `सपना`, `Hey सपना`), spotted live from partial speech results. Optional continuous listening. |
+| **Power on/off** | A master **SAPNA Power** switch on the Home tab plus a **"Stop SAPNA"** button in the ongoing notification. Turning it off fully stops background listening, TTS and capture — and it stays off across reboots until you switch it back on. |
 | **Voice** | Natural female voice by default (male/female selectable), Hindi/English/auto, adjustable pitch & speed, friendly/professional/casual personality. |
 | **Hands-free control** | Open/close apps, back/home/recents, scroll, tap by text, type text, volume, brightness, Wi-Fi/Bluetooth (official panels where Android blocks direct toggles), read notifications aloud, lock screen. |
 | **WhatsApp** | Open, find contact by name, open chat, write & send messages, read chat aloud, share photos/docs/MP3, voice-message, start calls. Confirms before sending sensitive messages. |
@@ -128,8 +129,8 @@ SAPNA asks for each permission **only when needed**, and the **You → Permissio
 
 - **Base URL** – any OpenAI-compatible endpoint, e.g. `https://api.openai.com/v1`
 - **Model** – e.g. `gpt-4o-mini`
-- **API key** – stored **encrypted** with the Android Keystore; never written in plain text
-- **Offline only** – force local operation (no cloud calls)
+- **API key** – stored **encrypted** with the Android Keystore; never written in plain text. After saving, the **status line** and the **"Test AI"** button tell you whether the AI is actually reachable (so you are never left guessing whether the key was accepted).
+- **Offline only** – force local operation (no cloud calls). Saving a key automatically turns this off so the AI can run.
 
 Without a key SAPNA still runs: local commands, local music, files and the offline brain all work.
 
@@ -137,7 +138,7 @@ Without a key SAPNA still runs: local commands, local music, files and the offli
 
 ## 6. Using SAPNA
 
-1. On the **Home** tab toggle **Wake word: "Hey Sapna"** (and optionally **Continuous listening**). A foreground notification appears while she listens.
+1. On the **Home** tab, make sure the **SAPNA Power** switch is **on** (tap it off any time to fully stop background listening — it also turns off from the **"Stop SAPNA"** notification button, and stays off across reboots). Then toggle **Wake word: "Hey Sapna"** (and optionally **Continuous listening**). A foreground notification appears while she listens.
 2. Say **"Hey Sapna"**, then your command. Or tap the mic button / type in the **Chat** tab.
 
 ### Example commands

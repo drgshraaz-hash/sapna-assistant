@@ -92,8 +92,36 @@ class HomeFragment : Fragment() {
 
         binding.micButton.setOnClickListener { toggleListening() }
 
+        binding.switchMaster.isChecked = Prefs.assistantEnabled
         binding.switchWake.isChecked = Prefs.wakeWordEnabled
         binding.switchContinuous.isChecked = Prefs.continuousListening
+        applyMasterUi(Prefs.assistantEnabled)
+
+        binding.switchMaster.setOnCheckedChangeListener { _, checked ->
+            if (checked && !hasMic()) {
+                binding.switchMaster.isChecked = false
+                requestMic()
+                toast("पहले microphone permission दें")
+                return@setOnCheckedChangeListener
+            }
+            Prefs.assistantEnabled = checked
+            if (!checked) {
+                // Hard stop: background listening, TTS and any in-flight capture.
+                runCatching { WakeWordService.shutdown(requireContext()) }
+                TtsManager.stop()
+                recognizer.cancel()
+                listening = false
+                toast("SAPNA बंद ✅")
+            } else {
+                if (binding.switchWake.isChecked) {
+                    WakeWordService.start(requireContext())
+                    ensureNotificationPermission()
+                }
+                toast("SAPNA चालू ✅")
+            }
+            applyMasterUi(checked)
+            updateOrbState()
+        }
 
         binding.switchWake.setOnCheckedChangeListener { _, checked ->
             if (checked && !hasMic()) {
@@ -127,6 +155,19 @@ class HomeFragment : Fragment() {
             chip.isCheckable = false
             chip.isClickable = true
         }
+    }
+
+    private fun applyMasterUi(on: Boolean) {
+        val b = _binding ?: return
+        b.switchWake.isEnabled = on
+        b.switchContinuous.isEnabled = on
+        val alpha = if (on) 1f else 0.45f
+        b.switchWake.alpha = alpha
+        b.switchContinuous.alpha = alpha
+        b.masterStatus.text = if (on)
+            "चालू ✅ — background में “Hey Sapna” सुन रही है"
+        else
+            "बंद ⛔ — background listening OFF · नीचे mic button से manually बोल सकते हैं"
     }
 
     private fun updateOrbState() {
@@ -197,7 +238,15 @@ class HomeFragment : Fragment() {
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
         handler.post(poller)
-        _binding?.modeText?.text = "Mode: ${ModeManager.modeLabel(requireContext())}"
+        _binding?.let { b ->
+            b.modeText.text = "Mode: ${ModeManager.modeLabel(requireContext())}"
+            // Keep switches in sync (e.g. after the power switch was toggled
+            // from the notification "Stop" action while this tab was paused).
+            b.switchMaster.isChecked = Prefs.assistantEnabled
+            b.switchWake.isChecked = Prefs.wakeWordEnabled
+            b.switchContinuous.isChecked = Prefs.continuousListening
+            applyMasterUi(Prefs.assistantEnabled)
+        }
     }
 
     override fun onPause() {

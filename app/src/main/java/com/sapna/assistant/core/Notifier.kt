@@ -56,6 +56,19 @@ object Notifier {
         return PendingIntent.getActivity(context, 0, i, flags)
     }
 
+    /**
+     * "Stop SAPNA" action for the listening notification. Uses the class name
+     * string so this core module does not need to depend on the voice module.
+     */
+    private fun stopIntent(context: Context): PendingIntent {
+        val i = Intent()
+            .setClassName(context, "com.sapna.assistant.voice.WakeWordService")
+            .setAction("com.sapna.assistant.SHUTDOWN")
+        var flags = PendingIntent.FLAG_UPDATE_CURRENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
+        return PendingIntent.getService(context, 1, i, flags)
+    }
+
     fun listeningNotification(context: Context, text: String): Notification =
         NotificationCompat.Builder(context, CHANNEL_LISTENING)
             .setSmallIcon(R.drawable.ic_mic)
@@ -63,6 +76,7 @@ object Notifier {
             .setContentText(text)
             .setOngoing(true)
             .setContentIntent(contentIntent(context))
+            .addAction(R.drawable.ic_mic, "Stop SAPNA ⛔", stopIntent(context))
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
 

@@ -105,6 +105,14 @@
 
                 <TextView style="@style/SapnaSectionTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="AI intelligence (Online)" />
 
+                <TextView
+                    android:id="@+id/ai_status"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text=""
+                    android:textColor="@color/neon_cyan"
+                    android:textSize="13sp" />
+
                 <EditText
                     android:id="@+id/edit_base_url"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -150,6 +158,14 @@
                     android:text="Save AI settings"
                     android:textAllCaps="false"
                     app:backgroundTint="@null" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_test_ai"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Test AI (जाँचें कि AI चल रहा है)"
+                    android:textAllCaps="false" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

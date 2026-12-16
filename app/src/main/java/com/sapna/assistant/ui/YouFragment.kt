@@ -23,12 +23,16 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.sapna.assistant.R
+import com.sapna.assistant.ai.AiClient
+import com.sapna.assistant.ai.ModeManager
 import com.sapna.assistant.automation.SapnaAccessibilityService
 import com.sapna.assistant.automation.SystemController
 import com.sapna.assistant.core.Prefs
 import com.sapna.assistant.core.SapnaApp
 import com.sapna.assistant.databinding.FragmentYouBinding
+import kotlinx.coroutines.launch
 
 /** "You" tab: personality, name, theme, AI settings, permissions, memories, journal, battery. */
 class YouFragment : Fragment() {
@@ -100,7 +104,13 @@ class YouFragment : Fragment() {
         binding.editModel.setText(Prefs.aiModel)
         binding.editApiKey.hint = if (Prefs.hasApiKey) "API key saved (encrypted) — blank रखने पर वही रहेगी" else "API key (stored encrypted)"
         binding.switchOffline.isChecked = Prefs.offlineOnly
+        binding.switchOffline.setOnCheckedChangeListener { _, checked ->
+            Prefs.offlineOnly = checked
+            refreshAiStatus()
+        }
         binding.btnSaveAi.setOnClickListener { saveAi() }
+        binding.btnTestAi.setOnClickListener { testAi() }
+        refreshAiStatus()
 
         // ---- battery ----
         binding.switchBatterySaver.isChecked = Prefs.batterySaver
@@ -123,11 +133,66 @@ class YouFragment : Fragment() {
         Prefs.aiBaseUrl = binding.editBaseUrl.text.toString().trim().ifBlank { "https://api.openai.com/v1" }
         Prefs.aiModel = binding.editModel.text.toString().trim().ifBlank { "gpt-4o-mini" }
         val key = binding.editApiKey.text.toString().trim()
-        if (key.isNotEmpty()) Prefs.apiKey = key
+
+        // Actually verify the key was encrypted + stored — do not claim success blindly.
+        if (key.isNotEmpty() && !Prefs.setApiKeySecurely(key)) {
+            refreshAiStatus()
+            binding.aiStatus.text = "⚠️ Key save नहीं हो पाई (Keystore/encryption fail). दोबारा try करें।"
+            toast("API key save नहीं हो पाई ⚠️")
+            return
+        }
+
+        // A freshly saved key is useless while "offline only" blocks the cloud.
+        if (key.isNotEmpty() && binding.switchOffline.isChecked) {
+            binding.switchOffline.isChecked = false
+            toast("Key save ✅ — “Offline only” off कर दिया ताकि AI चले")
+        } else if (key.isNotEmpty()) {
+            toast("API key save हो गई ✅ अब “Test AI” दबाएँ")
+        } else {
+            toast("AI settings save हो गईं")
+        }
         Prefs.offlineOnly = binding.switchOffline.isChecked
         binding.editApiKey.setText("")
-        binding.editApiKey.hint = if (Prefs.hasApiKey) "API key saved (encrypted)" else "API key (stored encrypted)"
-        toast("AI settings save हो गईं")
+        binding.editApiKey.hint =
+            if (Prefs.hasApiKey) "API key saved (encrypted) — blank रखने पर वही रहेगी"
+            else "API key (stored encrypted)"
+        refreshAiStatus()
+    }
+
+    private fun refreshAiStatus() {
+        val b = _binding ?: return
+        b.aiStatus.text = when {
+            !Prefs.hasApiKey -> "AI: ऑफ़लाइन — कोई API key save नहीं है"
+            Prefs.offlineOnly -> "AI: बंद — “Offline only” चालू है (key मौजूद है)"
+            ModeManager.isOnline(requireContext()) -> "AI: ऑनलाइन तैयार ✓ (${Prefs.aiModel})"
+            else -> "AI: key है, पर इंटरनेट नहीं — अभी ऑफ़लाइन जवाब"
+        }
+    }
+
+    private fun testAi() {
+        val b = _binding ?: return
+        if (!Prefs.hasApiKey) {
+            toast("पहले API key save करें")
+            return
+        }
+        b.btnTestAi.isEnabled = false
+        b.aiStatus.text = "AI test… भेज रही हूँ…"
+        viewLifecycleOwner.lifecycleScope.launch {
+            val reply = AiClient.chat(
+                systemPrompt = "You are a helpful assistant. Reply in one short line.",
+                history = emptyList(),
+                userText = "Reply exactly: SAPNA ready"
+            )
+            if (_binding == null) return@launch
+            b.btnTestAi.isEnabled = true
+            if (reply.startsWith("ERR:")) {
+                b.aiStatus.text = "❌ AI fail: ${reply.removePrefix("ERR:").take(140)}"
+                toast("AI नहीं चला — status देखें")
+            } else {
+                b.aiStatus.text = "✅ AI काम कर रहा है · जवाब: ${reply.take(80)}"
+                toast("AI काम कर रहा है ✅")
+            }
+        }
     }
 
     // ------------------------------------------------------------ permissions
@@ -405,6 +470,7 @@ class YouFragment : Fragment() {
         super.onResume()
         requireContext().registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         refreshPermissions()
+        refreshAiStatus()
     }
 
     override fun onPause() {

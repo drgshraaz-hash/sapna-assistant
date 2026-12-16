@@ -81,7 +81,30 @@
                     style="@style/SapnaSectionTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Hands-free listening" />
+                    android:text="SAPNA Power" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switch_master"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="SAPNA चालू (background में सुनती रहे)"
+                    android:textColor="@color/text_primary" />
+
+                <TextView
+                    android:id="@+id/master_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="8dp"
+                    android:text=""
+                    android:textColor="@color/neon_cyan"
+                    android:textSize="13sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@color/text_secondary" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switch_wake"

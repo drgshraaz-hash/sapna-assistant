@@ -19,6 +19,11 @@ object Prefs {
     }
 
     // ---- Wake word / listening ----
+    /** Master power switch. When false, SAPNA stops ALL background listening. */
+    var assistantEnabled: Boolean
+        get() = sp.getBoolean("assistant_enabled", true)
+        set(v) = sp.edit().putBoolean("assistant_enabled", v).apply()
+
     var wakeWordEnabled: Boolean
         get() = sp.getBoolean("wake_word_enabled", false)
         set(v) = sp.edit().putBoolean("wake_word_enabled", v).apply()
@@ -100,6 +105,18 @@ object Prefs {
     var apiKey: String
         get() = Crypto.decrypt(sp.getString("api_key_enc", "")) ?: ""
         set(v) = sp.edit().putString("api_key_enc", Crypto.encrypt(v) ?: "").apply()
+
+    /**
+     * Encrypts and stores the key. Returns false only when the key was non-empty
+     * but encryption/keystore failed — so the caller can tell the user it was
+     * NOT saved instead of silently pretending success.
+     */
+    fun setApiKeySecurely(plain: String): Boolean {
+        if (plain.isBlank()) return true
+        val enc = Crypto.encrypt(plain) ?: return false
+        sp.edit().putString("api_key_enc", enc).apply()
+        return Crypto.decrypt(enc) == plain
+    }
 
     val hasApiKey: Boolean get() = apiKey.isNotBlank()
 

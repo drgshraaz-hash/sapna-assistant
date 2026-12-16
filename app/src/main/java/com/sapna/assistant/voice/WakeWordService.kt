@@ -61,6 +61,12 @@ class WakeWordService : Service() {
             ACTION_STOP_LISTENING -> { stopListening(); return START_STICKY }
             ACTION_SHUTDOWN -> { shutdown(); return START_NOT_STICKY }
         }
+        // Never come back on its own (e.g. after START_STICKY restart) once the
+        // user has switched SAPNA off.
+        if (!Prefs.assistantEnabled || !Prefs.wakeWordEnabled) {
+            shutdown()
+            return START_NOT_STICKY
+        }
         goForeground()
         startListening()
         return START_STICKY
@@ -99,6 +105,10 @@ class WakeWordService : Service() {
     }
 
     private fun shutdown() {
+        // Persist the "off" state so the service and BootReceiver don't bring it
+        // back until the user switches SAPNA on again.
+        Prefs.assistantEnabled = false
+        Prefs.wakeWordEnabled = false
         stopListening()
         TtsManager.stop()
         stopSelf()

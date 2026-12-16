@@ -11,7 +11,7 @@ class BootReceiver : BroadcastReceiver() {
         val action = intent.action ?: return
         if (action == Intent.ACTION_BOOT_COMPLETED || action == "android.intent.action.QUICKBOOT_POWERON") {
             Prefs.init(context)
-            if (Prefs.wakeWordEnabled) {
+            if (Prefs.wakeWordEnabled && Prefs.assistantEnabled) {
                 runCatching { WakeWordService.start(context) }
             }
         }
