@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core futuristic palette: deep space + neon purple/blue/pink -->
+    <color name="space_black">#FF050510</color>
+    <color name="space_deep">#FF0A0A1E</color>
+    <color name="space_card">#FF12122B</color>
+    <color name="space_card_alt">#FF1A1A38</color>
+    <color name="space_stroke">#33FFFFFF</color>
+
+    <color name="neon_purple">#FF9D4EDD</color>
+    <color name="neon_purple_dark">#FF6A2FC7</color>
+    <color name="neon_blue">#FF3A86FF</color>
+    <color name="neon_cyan">#FF00E5FF</color>
+    <color name="neon_pink">#FFFF2E93</color>
+    <color name="neon_pink_soft">#FFFF7EB6</color>
+
+    <color name="text_primary">#FFF3F1FF</color>
+    <color name="text_secondary">#FFB4B0D0</color>
+    <color name="text_muted">#FF7C78A0</color>
+
+    <color name="divider">#1FFFFFFF</color>
+    <color name="success">#FF35D07F</color>
+    <color name="warning">#FFFFB020</color>
+    <color name="danger">#FFFF4D6D</color>
+
+    <!-- Light theme -->
+    <color name="light_bg">#FFF6F5FF</color>
+    <color name="light_card">#FFFFFFFF</color>
+    <color name="light_text">#FF14122B</color>
+    <color name="light_text_secondary">#FF5A5578</color>
+
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="transparent">#00000000</color>
+</resources>

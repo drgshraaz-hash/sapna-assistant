@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SAPNA</string>
+    <string name="app_tagline">आपकी पर्सनल AI साथी</string>
+
+    <string name="accessibility_service_description">SAPNA uses Accessibility Service to control your phone hands-free: tapping buttons, scrolling, typing messages and navigating apps — only when you ask her to. No audio is ever recorded secretly.</string>
+
+    <string name="wake_word_notif_title">SAPNA सुन रही है</string>
+    <string name="wake_word_notif_text">"Hey Sapna" बोलें — मैं तैयार हूँ</string>
+
+    <string name="music_notif_title">SAPNA Music</string>
+    <string name="music_notif_text">अब चल रहा है</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_voice">Voice</string>
+    <string name="nav_you">You</string>
+
+    <string name="hello_user">नमस्ते! मैं SAPNA हूँ</string>
+    <string name="home_hint">"Hey Sapna" बोलें या नीचे दबाएँ</string>
+    <string name="tap_to_speak">बोलने के लिए दबाएँ</string>
+    <string name="listening">सुन रही हूँ…</string>
+    <string name="thinking">सोच रही हूँ…</string>
+
+    <string name="settings_voice">Voice Settings</string>
+    <string name="settings_personality">Personality</string>
+    <string name="memories_journal">Memories &amp; Journal</string>
+    <string name="permissions_dashboard">Permissions</string>
+    <string name="battery_usage">Battery</string>
+
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm">Confirm</string>
+    <string name="send">Send</string>
+    <string name="delete">Delete</string>
+    <string name="enable">Enable</string>
+
+    <string name="chat_hint">SAPNA से कुछ भी पूछें…</string>
+</resources>
