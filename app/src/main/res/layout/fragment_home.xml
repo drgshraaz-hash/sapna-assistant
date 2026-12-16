@@ -1,169 +1,198 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
     android:background="@color/space_black">
+
+    <!-- Animated neon background + full-screen avatar -->
+    <com.sapna.assistant.ui.NeonBackgroundView
+        android:id="@+id/neon_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <com.sapna.assistant.ui.AvatarView
+        android:id="@+id/avatar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:padding="20dp">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="8dp">
 
-        <TextView
-            android:id="@+id/greeting_text"
-            android:layout_width="wrap_content"
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/hello_user"
-            android:textColor="@color/text_primary"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/mode_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Mode: Online"
-            android:textColor="@color/neon_cyan"
-            android:textSize="13sp" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-        <com.sapna.assistant.ui.OrbView
-            android:id="@+id/orb"
-            android:layout_width="240dp"
-            android:layout_height="240dp"
-            android:layout_marginTop="8dp" />
+                <TextView
+                    android:id="@+id/greeting_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/pooja_greeting"
+                    android:textColor="@color/text_primary"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
 
+                <TextView
+                    android:id="@+id/mode_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/mode_online"
+                    android:textColor="@color/neon_cyan"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btn_settings"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/settings"
+                android:padding="10dp"
+                android:src="@drawable/ic_settings"
+                app:tint="@color/text_primary" />
+
+            <ImageButton
+                android:id="@+id/btn_menu"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/menu"
+                android:padding="10dp"
+                android:src="@drawable/ic_more"
+                app:tint="@color/text_primary" />
+        </LinearLayout>
+
+        <!-- The avatar shows through this flexible gap -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- State / reply -->
         <TextView
             android:id="@+id/status_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
             android:gravity="center"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:text="@string/home_hint"
             android:textColor="@color/text_secondary"
-            android:textSize="16sp" />
+            android:textSize="15sp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/mic_button"
-            android:layout_width="wrap_content"
-            android:layout_height="72dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_grad_button"
-            android:minWidth="200dp"
-            android:text="@string/tap_to_speak"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="16sp"
-            app:backgroundTint="@null"
-            app:icon="@drawable/ic_mic"
-            app:iconGravity="textStart" />
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/SapnaCard"
+        <!-- Live audio waveform -->
+        <com.sapna.assistant.ui.WaveformView
+            android:id="@+id/waveform"
             android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="2dp" />
+
+        <!-- Glowing microphone button -->
+        <FrameLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            app:cardBackgroundColor="@color/space_card"
-            app:cardCornerRadius="20dp">
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/SapnaSectionTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="SAPNA Power" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switch_master"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="SAPNA चालू (background में सुनती रहे)"
-                    android:textColor="@color/text_primary" />
-
-                <TextView
-                    android:id="@+id/master_status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:layout_marginBottom="8dp"
-                    android:text=""
-                    android:textColor="@color/neon_cyan"
-                    android:textSize="13sp" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginBottom="6dp"
-                    android:background="@color/text_secondary" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switch_wake"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Wake word: “Hey Sapna”"
-                    android:textColor="@color/text_primary" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switch_continuous"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Continuous listening"
-                    android:textColor="@color/text_primary" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            <ImageButton
+                android:id="@+id/mic_button"
+                android:layout_width="104dp"
+                android:layout_height="104dp"
+                android:background="@drawable/bg_mic_glow"
+                android:contentDescription="@string/tap_to_speak"
+                android:padding="30dp"
+                android:src="@drawable/ic_mic"
+                app:tint="@color/white" />
+        </FrameLayout>
 
         <TextView
-            style="@style/SapnaSectionTitle"
+            android:id="@+id/mic_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:text="@string/tap_to_speak"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <!-- SAPNA Power -->
+        <LinearLayout
+            android:id="@+id/power_panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Try saying" />
+            android:background="@drawable/bg_glass"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chip_group"
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sapna_power"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_master"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/sapna_on"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/master_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textColor="@color/neon_cyan"
+                android:textSize="12sp" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_wake"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/wake_word_hey_sapna"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_continuous"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/continuous_listening"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Quick prompts -->
+        <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:singleLine="false">
+            android:layout_marginTop="8dp"
+            android:scrollbars="none">
 
-            <com.google.android.material.chip.Chip
-                style="@style/Widget.Material3.Chip.Assist"
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chip_group"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Rahul ko WhatsApp par Hi likh do" />
-
-            <com.google.android.material.chip.Chip
-                style="@style/Widget.Material3.Chip.Assist"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="YouTube par Arijit Singh ka gaana chalao" />
-
-            <com.google.android.material.chip.Chip
-                style="@style/Widget.Material3.Chip.Assist"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Volume 40 karo" />
-
-            <com.google.android.material.chip.Chip
-                style="@style/Widget.Material3.Chip.Assist"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Instagram kholo" />
-
-            <com.google.android.material.chip.Chip
-                style="@style/Widget.Material3.Chip.Assist"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Kya message aaya?" />
-        </com.google.android.material.chip.ChipGroup>
+                app:singleLine="true" />
+        </HorizontalScrollView>
     </LinearLayout>
-</ScrollView>
+</FrameLayout>

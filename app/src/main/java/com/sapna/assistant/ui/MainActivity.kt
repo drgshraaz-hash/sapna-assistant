@@ -83,4 +83,9 @@ class MainActivity : AppCompatActivity() {
     fun recreateForTheme() {
         recreate()
     }
+
+    /** Programmatically select a bottom-nav tab (used by the Home header icons). */
+    fun selectTab(itemId: Int) {
+        binding.bottomNav.selectedItemId = itemId
+    }
 }

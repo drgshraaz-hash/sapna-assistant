@@ -20,7 +20,7 @@ This repository contains complete, buildable source code for the Android app.
 | **File manager** | Browse storage, search, open (PDF/Word/image/video), copy/move/rename, create folders, share, delete (with confirmation). |
 | **AI** | OpenAI-compatible chat API for questions, web search, conversation, multi-command sentences, memories, Hindi conversation. Falls back to an offline brain. |
 | **Modes** | Automatic **Online** (cloud AI + online STT) / **Offline** (local commands, local MP3, on-device STT) switching, plus a manual "offline only" switch. |
-| **UI** | Dark & light themes, purple/blue/pink glow, animated Canvas orb, Home / Chat / Voice / You tabs, permissions dashboard, memories, journal, battery info. |
+| **UI** | Premium full-screen **POOJA** avatar (animated Canvas 3D-style Indian AI — blinks, sways, and **lip-syncs to the actual speech audio**), animated neon background, live audio waveform, glassmorphism panels, glowing floating bottom nav, Home / Chat / Voice / You tabs, permissions dashboard, memories, journal, battery info. Dark & light themes. |
 | **Safety** | Explains every permission, never records secretly, never stores passwords/OTPs, confirms payments/deletions/sensitive messages, global **"Sapna Stop"** emergency stop. |
 
 ---
@@ -125,9 +125,18 @@ SAPNA asks for each permission **only when needed**, and the **You → Permissio
 
 ### Configure the AI (optional but recommended for online mode)
 
-`You → AI intelligence`:
+`You → AI intelligence`. Use the **provider chips** to pick any company, or choose **Custom** to type your own:
 
-- **Base URL** – any OpenAI-compatible endpoint, e.g. `https://api.openai.com/v1`
+| Provider | Base URL | Example model |
+|---|---|---|
+| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
+| DeepSeek | `https://api.deepseek.com/v1` | `deepseek-chat` |
+| Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-1.5-flash` |
+| OpenRouter | `https://openrouter.ai/api/v1` | `openai/gpt-4o-mini` |
+| Groq | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
+| Custom | any OpenAI-compatible URL | any model |
+
+- **Base URL** – any OpenAI-compatible endpoint (e.g. the table above)
 - **Model** – e.g. `gpt-4o-mini`
 - **API key** – stored **encrypted** with the Android Keystore; never written in plain text. After saving, the **status line** and the **"Test AI"** button tell you whether the AI is actually reachable (so you are never left guessing whether the key was accepted).
 - **Offline only** – force local operation (no cloud calls). Saving a key automatically turns this off so the AI can run.
@@ -204,7 +213,7 @@ app/src/main/java/com/sapna/assistant/
 ├── media/        MediaScanner, MusicPlayerService, YouTubeController
 ├── files/        FileManager
 ├── voice/        SapnaEngine (brain), WakeWordService, BootReceiver
-└── ui/           MainActivity, Home/Chat/Voice/You fragments, OrbView, ChatAdapter
+└── ui/           MainActivity, Home/Chat/Voice/You fragments, AvatarView, NeonBackgroundView, WaveformView, ChatAdapter
 app/src/main/res/ layouts, drawables, themes, menu, xml (accessibility/service config)
 ```
 

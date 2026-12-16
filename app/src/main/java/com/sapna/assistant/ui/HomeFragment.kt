@@ -12,11 +12,12 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.sapna.assistant.ai.ModeManager
+import com.sapna.assistant.R
 import com.sapna.assistant.core.Prefs
 import com.sapna.assistant.core.SpeechRecognizerManager
 import com.sapna.assistant.core.TtsManager
@@ -26,7 +27,11 @@ import com.sapna.assistant.voice.SapnaEngine
 import com.sapna.assistant.voice.WakeWordService
 import kotlinx.coroutines.launch
 
-/** Home tab: the animated orb, tap-to-speak, wake-word toggles and examples. */
+/**
+ * Home tab: the full-screen animated POOJA avatar, glowing tap-to-speak, live
+ * waveform, wake-word toggles and quick prompts. All existing voice/AI features
+ * are preserved — only the presentation changed.
+ */
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
@@ -35,20 +40,46 @@ class HomeFragment : Fragment() {
     private lateinit var recognizer: SpeechRecognizerManager
     private val handler = Handler(Looper.getMainLooper())
     private var listening = false
-    private var speaking = false
+    private var thinking = false
+
+    private val quickPrompts = listOf(
+        "Rahul ko WhatsApp par Hi likh do",
+        "YouTube par Arijit Singh ka gaana chalao",
+        "Volume 40 karo",
+        "Instagram kholo",
+        "Kya message aaya?"
+    )
 
     private val replyReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            val text = intent?.getStringExtra(SapnaEngine.EXTRA_TEXT).orEmpty()
-            if (text.isNotBlank()) _binding?.statusText?.text = text
+            when (intent?.action) {
+                SapnaEngine.ACTION_REPLY -> {
+                    val text = intent.getStringExtra(SapnaEngine.EXTRA_TEXT).orEmpty()
+                    if (text.isNotBlank()) _binding?.statusText?.text = text
+                }
+                SapnaEngine.ACTION_STATE -> {
+                    thinking = intent.getStringExtra(SapnaEngine.EXTRA_STATE) == SapnaEngine.State.PROCESSING.name
+                    refreshAvatarState()
+                }
+            }
         }
     }
 
     private val poller = object : Runnable {
         override fun run() {
-            updateOrbState()
-            handler.postDelayed(this, 400)
+            refreshAvatarState()
+            handler.postDelayed(this, 300)
         }
+    }
+
+    // ---- real lip-sync: driven by the TTS engine's own range callbacks ----
+    private val onRange: (Int, Int) -> Unit = { start, end ->
+        val strength = (0.6f + (end - start) / 6f).coerceIn(0.5f, 1.6f)
+        _binding?.avatar?.pulseMouth(strength)
+    }
+    private val onSpeakingChanged: (Boolean) -> Unit = { speaking ->
+        _binding?.avatar?.setSpeaking(speaking)
+        refreshAvatarState()
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, s: Bundle?): View {
@@ -77,21 +108,33 @@ class HomeFragment : Fragment() {
                 ) {
                     _binding?.statusText?.text = "Mic error: $message"
                 }
-                updateOrbState()
+                refreshAvatarState()
             }
 
-            override fun onListeningStopped() { listening = false }
+            override fun onListeningStopped() {
+                listening = false
+                refreshAvatarState()
+            }
 
             override fun onRmsChanged(rms: Float) {
-                _binding?.orb?.setAmplitude(((rms + 2f) / 12f).coerceIn(0f, 1f))
+                val level = ((rms + 2f) / 12f).coerceIn(0f, 1f)
+                _binding?.waveform?.setLevel(level)
+                // reflect the user's voice on her lips too (she "listens") — subtle
+                _binding?.avatar?.setMouthLevel(level * 0.25f)
             }
         }
 
-        binding.greetingText.text = "नमस्ते ${Prefs.userName}!"
-        binding.modeText.text = "Mode: ${ModeManager.modeLabel(requireContext())}"
+        binding.modeText.text = getString(R.string.mode_online)
 
         binding.micButton.setOnClickListener { toggleListening() }
 
+        // header actions
+        binding.btnSettings.setOnClickListener {
+            (activity as? MainActivity)?.selectTab(R.id.tab_you)
+        }
+        binding.btnMenu.setOnClickListener { v -> showMenu(v) }
+
+        // power switches
         binding.switchMaster.isChecked = Prefs.assistantEnabled
         binding.switchWake.isChecked = Prefs.wakeWordEnabled
         binding.switchContinuous.isChecked = Prefs.continuousListening
@@ -106,7 +149,6 @@ class HomeFragment : Fragment() {
             }
             Prefs.assistantEnabled = checked
             if (!checked) {
-                // Hard stop: background listening, TTS and any in-flight capture.
                 runCatching { WakeWordService.shutdown(requireContext()) }
                 TtsManager.stop()
                 recognizer.cancel()
@@ -120,7 +162,7 @@ class HomeFragment : Fragment() {
                 toast("SAPNA चालू ✅")
             }
             applyMasterUi(checked)
-            updateOrbState()
+            refreshAvatarState()
         }
 
         binding.switchWake.setOnCheckedChangeListener { _, checked ->
@@ -144,16 +186,55 @@ class HomeFragment : Fragment() {
         }
 
         populateChips()
-        updateOrbState()
+        refreshAvatarState()
+    }
+
+    private fun showMenu(anchor: View) {
+        val popup = PopupMenu(requireContext(), anchor)
+        popup.menu.add(0, 1, 0, getString(R.string.menu_settings))
+        popup.menu.add(0, 2, 1, getString(R.string.menu_power))
+        popup.menu.add(0, 3, 2, getString(R.string.menu_restart))
+        popup.menu.add(0, 4, 3, getString(R.string.menu_stop))
+        popup.menu.add(0, 5, 4, getString(R.string.menu_about))
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                1 -> (activity as? MainActivity)?.selectTab(R.id.tab_you)
+                2 -> {
+                    val panel = _binding?.powerPanel ?: return@setOnMenuItemClickListener false
+                    panel.visibility = if (panel.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                }
+                3 -> {
+                    if (Prefs.assistantEnabled) {
+                        WakeWordService.start(requireContext())
+                        toast("फिर से सुनना शुरू ✅")
+                    } else toast("पहले SAPNA चालू करें")
+                }
+                4 -> _binding?.switchMaster?.isChecked = false
+                5 -> showAbout()
+            }
+            true
+        }
+        popup.show()
+    }
+
+    private fun showAbout() {
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle("POOJA AI")
+            .setMessage("आपकी पर्सनल AI साथी — आवाज़ से फ़ोन चलाइए, बात कीजिए और काम करवाइए.\n\nWake word: “Hey Sapna”")
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun populateChips() {
         val group = binding.chipGroup
-        for (i in 0 until group.childCount) {
-            val chip = group.getChildAt(i) as? com.google.android.material.chip.Chip ?: continue
-            chip.setOnClickListener { runCommand(chip.text.toString()) }
+        group.removeAllViews()
+        for (p in quickPrompts) {
+            val chip = com.google.android.material.chip.Chip(requireContext())
+            chip.text = p
             chip.isCheckable = false
             chip.isClickable = true
+            chip.setOnClickListener { runCommand(p) }
+            group.addView(chip)
         }
     }
 
@@ -170,43 +251,59 @@ class HomeFragment : Fragment() {
             "बंद ⛔ — background listening OFF · नीचे mic button से manually बोल सकते हैं"
     }
 
-    private fun updateOrbState() {
+    private fun refreshAvatarState() {
         val b = _binding ?: return
+        val speakingNow = TtsManager.isSpeaking
         val mode = when {
-            speaking -> OrbView.Mode.SPEAKING
-            listening || IdleState.isAwaitingCommand -> OrbView.Mode.LISTENING
-            IdleState.isProcessing -> OrbView.Mode.PROCESSING
-            else -> OrbView.Mode.IDLE
+            speakingNow -> AvatarView.Mode.SPEAKING
+            listening || IdleState.isAwaitingCommand -> AvatarView.Mode.LISTENING
+            thinking || IdleState.isProcessing -> AvatarView.Mode.THINKING
+            else -> AvatarView.Mode.IDLE
         }
-        b.orb.setMode(mode)
-        b.micButton.text = if (listening) "सुन रही हूँ… (रोकने के लिए दबाएँ)" else getString(com.sapna.assistant.R.string.tap_to_speak)
+        b.avatar.setMode(mode)
+        b.avatar.setSpeaking(speakingNow)
+
+        val activeAudio = mode == AvatarView.Mode.LISTENING || mode == AvatarView.Mode.SPEAKING
+        b.waveform.setActive(activeAudio)
+        if (!activeAudio) b.waveform.setLevel(0f)
+
+        b.micLabel.text = when (mode) {
+            AvatarView.Mode.LISTENING -> getString(R.string.listening)
+            AvatarView.Mode.THINKING -> getString(R.string.thinking)
+            AvatarView.Mode.SPEAKING -> getString(R.string.speaking)
+            else -> getString(R.string.tap_to_speak)
+        }
     }
 
     private fun toggleListening() {
         if (listening) {
             recognizer.cancel()
             listening = false
-            updateOrbState()
+            refreshAvatarState()
             return
         }
-        if (!hasMic()) { requestMic(); toast("Microphone permission चाहिए"); return }
+        if (!hasMic()) {
+            requestMic()
+            toast("Microphone permission चाहिए")
+            return
+        }
         listening = true
-        _binding?.statusText?.text = getString(com.sapna.assistant.R.string.listening)
+        _binding?.statusText?.text = getString(R.string.listening)
         recognizer.continuous = false
         recognizer.startListening()
-        updateOrbState()
+        refreshAvatarState()
     }
 
     private fun runCommand(text: String) {
         if (text.isBlank()) return
-        _binding?.statusText?.text = getString(com.sapna.assistant.R.string.thinking)
+        _binding?.statusText?.text = getString(R.string.thinking)
+        thinking = true
+        refreshAvatarState()
         lifecycleScope.launch {
-            speaking = true
-            updateOrbState()
             val reply = SapnaEngine.process(requireContext(), text, speak = true)
             _binding?.statusText?.text = reply
-            speaking = false
-            updateOrbState()
+            thinking = false
+            refreshAvatarState()
         }
     }
 
@@ -232,20 +329,23 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        val filter = IntentFilter().apply {
+            addAction(SapnaEngine.ACTION_REPLY)
+            addAction(SapnaEngine.ACTION_STATE)
+        }
         ContextCompat.registerReceiver(
-            requireContext(), replyReceiver,
-            IntentFilter(SapnaEngine.ACTION_REPLY),
-            ContextCompat.RECEIVER_NOT_EXPORTED
+            requireContext(), replyReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        TtsManager.onRange = onRange
+        TtsManager.onSpeakingChanged = onSpeakingChanged
         handler.post(poller)
         _binding?.let { b ->
-            b.modeText.text = "Mode: ${ModeManager.modeLabel(requireContext())}"
-            // Keep switches in sync (e.g. after the power switch was toggled
-            // from the notification "Stop" action while this tab was paused).
+            b.modeText.text = getString(R.string.mode_online)
             b.switchMaster.isChecked = Prefs.assistantEnabled
             b.switchWake.isChecked = Prefs.wakeWordEnabled
             b.switchContinuous.isChecked = Prefs.continuousListening
             applyMasterUi(Prefs.assistantEnabled)
+            refreshAvatarState()
         }
     }
 
@@ -253,6 +353,8 @@ class HomeFragment : Fragment() {
         super.onPause()
         handler.removeCallbacks(poller)
         runCatching { requireContext().unregisterReceiver(replyReceiver) }
+        if (TtsManager.onRange === onRange) TtsManager.onRange = null
+        if (TtsManager.onSpeakingChanged === onSpeakingChanged) TtsManager.onSpeakingChanged = null
         recognizer.cancel()
         listening = false
     }

@@ -21,6 +21,20 @@ object TtsManager {
 
     var onReady: (() -> Unit)? = null
 
+    /** True while the engine is actually producing audio (drives the avatar). */
+    @Volatile var isSpeaking: Boolean = false
+        private set
+
+    /** Notified when speech starts/stops, so the avatar can switch state. */
+    var onSpeakingChanged: ((Boolean) -> Unit)? = null
+
+    /**
+     * Fired for every spoken text range ([android.speech.tts.UtteranceProgressListener.onRangeStart]).
+     * Each callback is a real "the voice is talking right now" pulse, which the
+     * avatar converts into mouth movement — i.e. genuine lip-sync against the audio.
+     */
+    var onRange: ((start: Int, end: Int) -> Unit)? = null
+
     fun init(context: Context) {
         if (tts != null) return
         tts = TextToSpeech(context.applicationContext) { status ->
@@ -33,13 +47,32 @@ object TtsManager {
             }
         }
         tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) {}
-            override fun onDone(utteranceId: String?) {
-                if (utteranceId == DONE_ID) onDoneCallback?.invoke()
+            override fun onStart(utteranceId: String?) {
+                if (utteranceId == DONE_ID) {
+                    isSpeaking = true
+                    onSpeakingChanged?.invoke(true)
+                }
             }
+
+            override fun onRangeStart(utteranceId: String?, start: Int, end: Int, frame: Int) {
+                if (utteranceId == DONE_ID) onRange?.invoke(start, end)
+            }
+
+            override fun onDone(utteranceId: String?) {
+                if (utteranceId == DONE_ID) {
+                    isSpeaking = false
+                    onSpeakingChanged?.invoke(false)
+                    onDoneCallback?.invoke()
+                }
+            }
+
             @Deprecated("deprecated in Java")
             override fun onError(utteranceId: String?) {
-                if (utteranceId == DONE_ID) onDoneCallback?.invoke()
+                if (utteranceId == DONE_ID) {
+                    isSpeaking = false
+                    onSpeakingChanged?.invoke(false)
+                    onDoneCallback?.invoke()
+                }
             }
         })
     }
@@ -134,11 +167,16 @@ object TtsManager {
     fun stop() {
         onDoneCallback = null
         tts?.stop()
+        if (isSpeaking) {
+            isSpeaking = false
+            onSpeakingChanged?.invoke(false)
+        }
     }
 
     fun shutdown() {
         tts?.shutdown()
         tts = null
         ready = false
+        isSpeaking = false
     }
 }

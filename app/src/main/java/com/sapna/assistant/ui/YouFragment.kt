@@ -105,6 +105,31 @@ class YouFragment : Fragment() {
         binding.editBaseUrl.setText(Prefs.aiBaseUrl)
         binding.editModel.setText(Prefs.aiModel)
         binding.editApiKey.hint = if (Prefs.hasApiKey) "API key saved (encrypted) — blank रखने पर वही रहेगी" else "API key (stored encrypted)"
+
+        // ---- AI provider presets: plug in ANY company's OpenAI-compatible key ----
+        val presets = mapOf(
+            binding.presetOpenai to ("https://api.openai.com/v1" to "gpt-4o-mini"),
+            binding.presetDeepseek to ("https://api.deepseek.com/v1" to "deepseek-chat"),
+            binding.presetGemini to ("https://generativelanguage.googleapis.com/v1beta/openai" to "gemini-1.5-flash"),
+            binding.presetOpenrouter to ("https://openrouter.ai/api/v1" to "openai/gpt-4o-mini"),
+            binding.presetGroq to ("https://api.groq.com/openai/v1" to "llama-3.3-70b-versatile")
+        )
+        // Pre-select the preset that matches the saved base URL.
+        val currentBase = Prefs.aiBaseUrl.trimEnd('/')
+        presets.entries.firstOrNull { it.value.first.trimEnd('/') == currentBase }?.key?.isChecked = true
+        binding.providerChips.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (checkedIds.isEmpty()) return@setOnCheckedStateChangeListener
+            val chip = binding.providerChips.findViewById<com.google.android.material.chip.Chip>(checkedIds[0])
+            val preset = presets[chip]
+            if (preset != null) {
+                binding.editBaseUrl.setText(preset.first)
+                binding.editModel.setText(preset.second)
+                toast("Provider set — अब API key डालकर “Save AI settings” दबाएँ")
+            } else {
+                toast("Custom: अपनी base URL + model + key डालिए (कोई भी company)")
+            }
+        }
+
         binding.switchOffline.isChecked = Prefs.offlineOnly
         binding.switchOffline.setOnCheckedChangeListener { _, checked ->
             Prefs.offlineOnly = checked
